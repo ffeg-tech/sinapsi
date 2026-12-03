@@ -1,0 +1,22 @@
+# I dati di studio sono personali: non finiscono mai su GitHub
+vault/
+
+la-mia-mappa.html
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+
+# Percorsi del tuo computer
+.mcp.json
+.claude/
+.env
+*.jsonl
+
+# Copie del vault, mappe esportate e segreti
+vault*/
+vault*.zip
+/*.html
+*.zip
+*.bak
+.env.*

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinapsi · il mio second brain di studio</title>
+<style>
+:root{
+  color-scheme:light;
+  --pagina:#f9f9f9; --sup:#ffffff; --sup2:#f3f3f3; --ink:#191919; --ink2:#666666;
+  --griglia:#e7e7e7; --asse:#c2c2c2; --bordo:rgba(11,11,11,.10); --accento:#1b64be;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647; --s0:#8a8a8a;
+  --h0:#ededed; --h1:#b6d5f8; --h2:#6aabf1; --h3:#257de0; --h4:#0f4a96;
+  --buono:#006c10; --critico:#c22f30; --avviso-bg:#fff6dd; --critico-bg:#fdecec; --buono-bg:#e6f6e8;
+  --ombra:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --pagina:#0b0b0b; --sup:#191919; --sup2:#222222; --ink:#efefef; --ink2:#9c9c9c;
+    --griglia:#303030; --asse:#474747; --bordo:rgba(255,255,255,.10); --accento:#6aabf1;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; --s0:#7a7a7a;
+    --h0:#262626; --h1:#0e3d7e; --h2:#1757ac; --h3:#338ced; --h4:#9dc8f7;
+    --buono:#53c556; --critico:#eb6263; --avviso-bg:#2e2710; --critico-bg:#2e1616; --buono-bg:#122615;
+    --ombra:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--pagina);color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--accento)}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100%}
+nav{background:var(--sup);border-right:1px solid var(--bordo);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:0 10px 18px}
+.logo svg{flex:none}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--sup2)}
+nav a[aria-current=page]{background:var(--sup2);font-weight:600}
+nav .conto{font-size:12px;background:var(--ink);color:var(--sup);border-radius:10px;padding:0 7px;font-weight:600}
+nav .piede{margin-top:auto;font-size:12px;color:var(--ink2);padding:10px}
+main{padding:28px 32px 60px;min-width:0;max-width:1180px}
+.sotto{color:var(--ink2);margin-bottom:22px}
+.banner{background:var(--avviso-bg);border:1px solid var(--bordo);border-radius:10px;padding:10px 14px;margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.card{background:var(--sup);border:1px solid var(--bordo);border-radius:12px;padding:18px;box-shadow:var(--ombra);min-width:0}
+.griglia{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile .num{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.tile .eti{color:var(--ink2);font-size:13px}
+.tile .nota{font-size:12px;color:var(--ink2);margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bordo);background:var(--sup);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--sup2)}
+.btn.primario{background:var(--ink);color:var(--sup);border-color:var(--ink)}
+.btn.primario:hover{opacity:.88}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bordo);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--sup);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=false]{opacity:.45}
+.pallino{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.stato{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.stato.solida{background:var(--buono-bg);color:var(--buono)}
+.stato.debole{background:var(--critico-bg);color:var(--critico)}
+.stato.media,.stato.ignota{background:var(--sup2);color:var(--ink2)}
+.metro{display:flex;gap:2px;width:92px;flex:none}
+.metro i{height:6px;flex:1;border-radius:2px;background:var(--h0)}
+.metro i.on{background:var(--ink)}
+.riga{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--griglia)}
+.riga:first-of-type{border-top:0}
+.riga .cresci{flex:1;min-width:0}
+.piccolo{font-size:13px;color:var(--ink2)}
+.tronca{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sez{margin-top:22px}
+/* mappa */
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.barra input[type=search]{border:1px solid var(--bordo);background:var(--sup);border-radius:8px;padding:6px 10px;width:200px}
+.mappa{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.tela{position:relative;padding:0;overflow:hidden}
+#grafo{display:block;width:100%;height:600px;cursor:grab;touch-action:none;user-select:none}
+#grafo.trascina{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom .btn{width:32px;height:32px;justify-content:center;padding:0}
+.legenda{display:flex;gap:16px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--griglia);font-size:12px;color:var(--ink2)}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.nodo{cursor:pointer}
+.nodo text{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--sup);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.arco{stroke:var(--asse);fill:none}
+.arco.ponte{stroke:var(--ink)}
+.spento{opacity:.13}
+.pannello{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.pannello .testo{background:var(--sup2);border-radius:8px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
+.pannello .testo p:last-child{margin:0}
+.lista-link{list-style:none;margin:0 0 12px;padding:0}
+.lista-link li{padding:5px 0;border-top:1px solid var(--griglia);display:flex;gap:8px;align-items:baseline}
+.lista-link li:first-child{border-top:0}
+.lista-link button{background:none;border:0;padding:0;color:var(--accento);cursor:pointer;text-align:left}
+.lista-link button:hover{text-decoration:underline}
+.tipo{font-size:11px;color:var(--ink2);white-space:nowrap}
+/* storia */
+.calore{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;justify-content:start;overflow-x:auto;padding-bottom:6px}
+.calore i{width:14px;height:14px;border-radius:3px;background:var(--h0)}
+.calore i.fuori{visibility:hidden}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico text{font-size:11px;fill:var(--ink2)}
+.tempo{list-style:none;margin:0;padding:0}
+.tempo .giorno{font-weight:600;margin:16px 0 4px;font-size:13px}
+.tempo li{display:flex;gap:10px;padding:5px 0;align-items:baseline}
+.tempo .ico{width:22px;height:22px;border-radius:50%;background:var(--sup2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none;font-weight:700;color:var(--ink2)}
+#fumetto{position:fixed;pointer-events:none;background:var(--ink);color:var(--sup);padding:6px 9px;border-radius:6px;font-size:12px;z-index:9;display:none;max-width:260px}
+/* lacune e ripasso */
+.lacuna{border-left:4px solid var(--asse)}
+.lacuna.radice{border-left-color:var(--critico)}
+.catena{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.scheda{max-width:640px;margin:0 auto;text-align:center;padding:32px 24px}
+.scheda .titolo{font-size:26px;font-weight:700;margin:10px 0 18px;letter-spacing:-.01em}
+.scheda .testo{text-align:left;background:var(--sup2);border-radius:8px;padding:14px;margin:0 0 18px}
+.voti{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.voti .btn{flex-direction:column;gap:0;padding:8px 2px;justify-content:center}
+.voti b{font-size:18px}
+.voti small{font-size:11px;color:var(--ink2)}
+textarea,pre{width:100%;border:1px solid var(--bordo);background:var(--sup2);border-radius:8px;padding:12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+textarea{min-height:200px;resize:vertical}
+ol.passi{padding-left:20px;margin:0 0 12px}
+ol.passi li{margin-bottom:6px}
+.frasi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.frasi div{background:var(--sup2);border-radius:8px;padding:10px 12px}
+.vuoto{text-align:center;padding:48px 20px;color:var(--ink2)}
+nav select{width:100%;border:1px solid var(--bordo);background:var(--sup2);border-radius:8px;padding:7px 8px;margin-bottom:12px}
+.cattura{display:flex;gap:8px;align-items:flex-start}
+.cattura textarea{min-height:44px;height:44px;margin:0;font:inherit;background:var(--sup)}
+.campo{border:1px solid var(--bordo);background:var(--sup);border-radius:8px;padding:6px 10px;min-width:0}
+.voce{padding:12px 0;border-top:1px solid var(--griglia)}
+.voce:first-of-type{border-top:0}
+.voce .azioni{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.etichetta{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.profilo ul{margin:0;padding-left:18px}.profilo li{margin-bottom:4px}.profilo em{color:var(--ink2);font-size:12px}
+:focus-visible{outline:2px solid var(--accento);outline-offset:2px}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  nav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--bordo);gap:4px}
+  nav a{white-space:nowrap}
+  .logo{padding:0 10px}.logo span,nav .piede{display:none}
+  main{padding:18px 14px 50px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.mappa,.frasi{grid-template-columns:minmax(0,1fr)}
+  #grafo{height:440px}
+  .pannello{position:static;max-height:none}
+  .voti{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Sezioni">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 7 L20 6 M6 7 L13 20 M20 6 L13 20" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="6" cy="7" r="4" fill="var(--s1)"/><circle cx="20" cy="6" r="3.2" fill="var(--s2)"/><circle cx="13" cy="20" r="4" fill="var(--s3)"/></svg>
+      <span>Sinapsi</span>
+    </div>
+    <select id="spazio" aria-label="Spazio" hidden></select>
+    <a href="#oggi" data-v="oggi">Oggi</a>
+    <a href="#mappa" data-v="mappa">Mappa</a>
+    <a href="#storia" data-v="storia">La mia storia</a>
+    <a href="#lacune" data-v="lacune">Lacune <span class="conto" id="n-lacune" hidden></span></a>
+    <a href="#ripasso" data-v="ripasso">Ripasso <span class="conto" id="n-ripassi" hidden></span></a>
+    <a href="#cervello" data-v="cervello">Cervello <span class="conto" id="n-cervello" hidden></span></a>
+    <a href="#collega" data-v="collega">Collega la tua AI</a>
+    <div class="piede">I dati restano su questo computer.</div>
+  </nav>
+  <main id="vista" tabindex="-1"><p class="vuoto">Carico il tuo cervello…</p></main>
+</div>
+<div id="fumetto" role="status"></div>
+<script>window.__DATI__ = null;</script>
+<script>
+"use strict";
+var D = null, COLORE = {}, PER_ID = {}, MATERIE = [];
+var filtro = {materie: {}, ponti: false, cerca: "", scelto: null};
+var coda = null, votiLocali = 0;
+var VISTE = ["oggi", "mappa", "storia", "lacune", "ripasso", "cervello", "collega"];
+var TUTTI = null, SPAZIO = null;
+var NOMI_TIPO = {"prerequisito": "prerequisito", "stessa-matematica": "stessa matematica", "analogia": "analogia",
+                 "applicazione": "applicazione", "correlato": "correlato"};
+var TRATTO = {"prerequisito": "", "stessa-matematica": "7 4", "analogia": "2 4", "applicazione": "9 3 2 3", "correlato": "1 5"};
+
+function $(s, r) { return (r || document).querySelector(s); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+function md(t) {
+  return esc(t).split(/\n\s*\n/).map(function (p) {
+    return "<p>" + p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>").replace(/\n/g, "<br>") + "</p>";
+  }).join("");
+}
+function dataBreve(iso) {
+  var d = new Date(iso.slice(0, 10) + "T12:00:00");
+  return d.toLocaleDateString("it-IT", {day: "numeric", month: "short"});
+}
+function dataLunga(iso) {
+  var d = new Date(iso.slice(0, 10) + "T12:00:00");
+  return d.toLocaleDateString("it-IT", {weekday: "long", day: "numeric", month: "long"});
+}
+function num(x) { return x == null ? "n.d." : x.toFixed(1).replace(".", ","); }
+function statoDi(p, tipo) {
+  if (tipo && tipo !== "concetto") return ["ignota", "·", tipo];
+  if (p == null) return ["ignota", "?", "da verificare"];
+  if (p < 3) return ["debole", "!", "debole"];
+  if (p < 4) return ["media", "~", "in costruzione"];
+  return ["solida", "✓", "solida"];
+}
+function badge(p, tipo) { var s = statoDi(p, tipo); return '<span class="stato ' + s[0] + '">' + s[1] + " " + s[2] + "</span>"; }
+function metro(p) {
+  var h = '<span class="metro" role="img" aria-label="Padronanza ' + (p == null ? "non verificata" : num(p) + " su 5") + '">';
+  for (var i = 1; i <= 5; i++) h += '<i class="' + (p != null && p >= i - 0.5 ? "on" : "") + '"></i>';
+  return h + "</span>";
+}
+function pallino(m) { return '<span class="pallino" style="background:' + (COLORE[m] || "var(--s0)") + '"></span>'; }
+
+function prepara() {
+  PER_ID = {}; COLORE = {};
+  MATERIE = D.panoramica.materie.map(function (m) { return m.nome; });
+  MATERIE.forEach(function (m, i) { COLORE[m] = MATERIE.length <= 8 ? "var(--s" + (i + 1) + ")" :
+      "hsl(" + Math.round(i * 360 / MATERIE.length) + "," + (i % 2 ? 80 : 62) + "%," + [46, 60, 53][i % 3] + "%)";
+    if (!(m in filtro.materie)) filtro.materie[m] = true; });
+  D.concetti.forEach(function (c) { PER_ID[c.id] = c; c.entra = []; c.esce = []; });
+  D.archi.forEach(function (a) { if (PER_ID[a.da] && PER_ID[a.a]) { PER_ID[a.da].esce.push(a); PER_ID[a.a].entra.push(a); } });
+  var nl = $("#n-lacune"), nr = $("#n-ripassi");
+  nl.hidden = !D.lacune.lacune.length; nl.textContent = D.lacune.lacune.length;
+  nr.hidden = !D.ripassi.length; nr.textContent = D.ripassi.length;
+  var nc = $("#n-cervello"), k = D.inbox.length + D.bozze.length + D.manutenzione.totale;
+  nc.hidden = !k; nc.textContent = k;
+  var sel = $("#spazio");
+  sel.hidden = D.spazi.length < 2;
+  sel.innerHTML = D.spazi.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === D.spazio ? " selected" : "") + ">" +
+    esc(x.nome) + (x.privato ? " · privato" : "") + "</option>"; }).join("");
+  STUDIO = D.concetti.some(function (c) { return c.tipo === "concetto"; });
+}
+var STUDIO = true;
+function qs(extra) { var p = []; if (/[?&]demo=1/.test(location.search)) p.push("demo=1"); if (SPAZIO) p.push("spazio=" + encodeURIComponent(SPAZIO));
+  if (extra) p.push(extra); return p.length ? "?" + p.join("&") : ""; }
+function manda(percorso, dati) { dati.spazio = D.spazio;
+  return fetch(percorso, {method: "POST", headers: {"Content-Type": "application/json", "X-Sinapsi": "1"}, body: JSON.stringify(dati)})
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.errore || "Errore"); return j; }); }); }
+function soloLettura() { return D.demo || D.statico; }
+
+function vistaCorrente() { var h = location.hash.replace("#", ""); return VISTE.indexOf(h) >= 0 ? h : "oggi"; }
+function mostra() {
+  var v = vistaCorrente();
+  document.querySelectorAll("nav a").forEach(function (a) {
+    if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  var el = $("#vista"), b = "";
+  if (D.demo) b = '<div class="banner"><b>Dati di esempio.</b> Stai guardando uno studente inventato, per capire come funziona.' +
+    (D.statico ? "" : ' <a class="btn" href="/">Torna ai miei dati</a>') + "</div>";
+  if (!D.concetti.length && !D.inbox.length && !D.bozze.length && v !== "collega" && v !== "cervello") { el.innerHTML = b + vuoto(); dopoOggi(); return; }
+  el.innerHTML = b + ({oggi: vOggi, mappa: vMappa, storia: vStoria, lacune: vLacune, ripasso: vRipasso, cervello: vCervello, collega: vCollega}[v])();
+  ({oggi: dopoOggi, mappa: dopoMappa, storia: dopoStoria, ripasso: dopoRipasso, cervello: dopoCervello, collega: dopoCollega}[v] || function () {})();
+}
+function vuoto() {
+  return '<div class="card vuoto"><h1 style="color:var(--ink)">Questo spazio è ancora vuoto</h1>' +
+    "<p>Collega la tua AI e dille cosa stai studiando: le note compariranno qui da sole. Oppure butta dentro un primo pensiero.</p>" +
+    '<div style="max-width:560px;margin:0 auto 16px;text-align:left">' + boxCattura() + "</div>" +
+    '<p><a class="btn primario" href="#collega">Collega la tua AI</a> ' +
+    (D.statico ? "" : '<a class="btn" href="/?demo=1">Guarda un esempio</a>') + "</p></div>";
+}
+
+/* ------------------------------------------------------------------ OGGI */
+function vOggi() {
+  var p = D.panoramica, t = D.storia.totali, h = "";
+  h += "<h1>Oggi</h1><div class='sotto'>" + esc(dataLunga(D.oggi)) + "</div>";
+  h += '<div class="card" style="margin-bottom:14px">' + boxCattura() + "</div>";
+  if (D.riprendi.length) {
+    h += '<div class="card" style="margin-bottom:14px"><h2>Riprendi da qui</h2>';
+    D.riprendi.slice(0, 3).forEach(function (r) {
+      h += '<div class="riga">' + pallino(r.materia) + '<div class="cresci"><div><b>' + esc(r.prossimo_passo) + "</b></div>" +
+        '<div class="piccolo">' + esc(r.materia) + " · " + esc(dataBreve(r.quando)) + (r.fatto ? " · avevi fatto: " + esc(r.fatto) : "") + "</div></div></div>"; });
+    h += "</div>";
+  }
+  h += '<div class="griglia g4">';
+  if (STUDIO) {
+    h += tile(p.da_ripassare_oggi, "da ripassare oggi", p.da_ripassare_oggi ? '<a href="#ripasso">Inizia il ripasso →</a>' : "Sei in pari.");
+    h += tile(p.giorni_di_fila, p.giorni_di_fila === 1 ? "giorno di fila" : "giorni di fila", "con almeno un'attività");
+    h += tile(p.lacune, p.lacune === 1 ? "lacuna aperta" : "lacune aperte", p.lacune ? '<a href="#lacune">Vedi da dove partire →</a>' : "Nessun concetto debole.");
+  } else {
+    h += tile(p.giorni_di_fila, p.giorni_di_fila === 1 ? "giorno di fila" : "giorni di fila", "con almeno un'attività");
+    h += tile(D.archi.length, "collegamenti", "tra le tue note");
+    h += tile(D.manutenzione.totale, "proposte di riordino", D.manutenzione.totale ? '<a href="#cervello">Guardale →</a>' : "Tutto in ordine.");
+  }
+  h += tile(D.inbox.length, "da smistare", D.inbox.length ? '<a href="#cervello">Apri la inbox →</a>' : "La inbox è vuota.");
+  h += "</div>";
+  if (!STUDIO) {
+    h += '<div class="card sez"><h2>Le mie aree</h2>';
+    p.materie.forEach(function (m) { h += '<div class="riga">' + pallino(m.nome) + '<div class="cresci"><b>' + esc(m.nome) + '</b></div><span class="piccolo">' +
+      m.concetti + (m.concetti === 1 ? " nota" : " note") + "</span></div>"; });
+    return h + "</div>";
+  }
+  var esami = p.materie.filter(function (m) { return m.esame && m.esame.giorni >= 0; })
+    .sort(function (a, b) { return a.esame.giorni - b.esame.giorni; });
+  h += '<div class="griglia g2 sez">';
+  h += '<div class="card"><h2>Da dove ripartire</h2>';
+  var radici = D.lacune.lacune.filter(function (l) { return l.radice; }).slice(0, 3);
+  if (!radici.length) h += '<p class="piccolo">Nessuna lacuna da cui partire. Continua con i ripassi del giorno.</p>';
+  radici.forEach(function (l) {
+    h += '<div class="riga">' + pallino(l.materia) + '<div class="cresci"><div><b>' + esc(l.titolo) + "</b></div>" +
+      '<div class="piccolo">' + esc(l.materia) + (l.blocca.length ? " · sistemarlo sblocca " + l.blocca.length +
+      (l.blocca.length === 1 ? " concetto" : " concetti") : "") + "</div></div>" + metro(l.padronanza) + "</div>";
+  });
+  h += "</div>";
+  h += '<div class="card"><h2>Esami in arrivo</h2>';
+  if (!esami.length) h += '<p class="piccolo">Nessun esame fissato. Dillo alla tua AI: "ho l\'esame di Fisica 2 il 20 gennaio".</p>';
+  esami.forEach(function (m) {
+    h += '<div class="riga">' + pallino(m.nome) + '<div class="cresci"><div><b>' + esc(m.nome) + "</b></div>" +
+      '<div class="piccolo">' + esc(dataLunga(m.esame.data)) + " · padronanza media " + num(m.padronanza_media) + "/5</div></div>" +
+      '<div style="text-align:right"><b style="font-size:20px">' + m.esame.giorni + '</b><div class="piccolo">giorni</div></div></div>';
+  });
+  h += "</div></div>";
+  h += '<div class="card sez"><h2>Le mie materie</h2>';
+  p.materie.forEach(function (m) {
+    h += '<div class="riga">' + pallino(m.nome) + '<div class="cresci"><b>' + esc(m.nome) + '</b> <span class="piccolo">· ' + m.concetti +
+      " concetti, " + m.verificati + " verificati" + (m.da_ripassare ? ", " + m.da_ripassare + " da ripassare" : "") + "</span></div>" +
+      '<span class="piccolo">' + num(m.padronanza_media) + "/5</span>" + metro(m.padronanza_media) + "</div>";
+  });
+  return h + "</div>";
+}
+function boxCattura() {
+  return '<div class="cattura"><textarea id="cat" placeholder="Butta qui un pensiero, un appunto, una cosa da ricordare. Lo smisti dopo." aria-label="Cattura veloce"></textarea>' +
+    '<button class="btn primario" id="cat-ok">Cattura</button></div><div class="piccolo" id="cat-msg" style="margin-top:6px" hidden></div>';
+}
+function dopoOggi() {
+  var b = $("#cat-ok"); if (!b) return;
+  function invia() { var t = $("#cat"), m = $("#cat-msg"); if (!t.value.trim()) return;
+    m.hidden = false;
+    if (soloLettura()) { m.textContent = "Sei nei dati di esempio: qui la cattura non viene salvata."; return; }
+    manda("/api/cattura", {testo: t.value}).then(function () { return carica(true); })
+      .then(function () { mostra(); var mm = $("#cat-msg"); if (mm) { mm.hidden = false; mm.textContent = "Catturato. Lo trovi in Cervello → Da smistare."; } })
+      .catch(function (e) { m.textContent = "Non salvato: " + e.message; }); }
+  b.onclick = invia;
+  $("#cat").onkeydown = function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) invia(); };
+}
+function tile(n, eti, nota) {
+  return '<div class="card tile"><div class="num">' + n + '</div><div class="eti">' + esc(eti) + '</div><div class="nota">' + nota + "</div></div>";
+}
+
+/* ----------------------------------------------------------------- MAPPA */
+var G = {nodi: [], archi: [], vb: null, vb0: null};
+function vMappa() {
+  var h = "<h1>Mappa dei collegamenti</h1><div class='sotto'>Cerchi: concetti di studio, con l'anello che mostra quanto li padroneggi. Quadrati: note libere. " +
+    "Le linee scure sono i ponti tra materie o aree diverse.</div><div class='barra' id='barra'>";
+  MATERIE.forEach(function (m) {
+    h += '<button class="chip" data-m="' + esc(m) + '" aria-pressed="' + filtro.materie[m] + '">' + pallino(m) + esc(corto(m)) + "</button>"; });
+  h += '<label class="chip" style="cursor:pointer"><input type="checkbox" id="solo-ponti"' + (filtro.ponti ? " checked" : "") +
+    "> solo ponti tra materie</label>" +
+    '<input type="search" id="cerca" placeholder="Cerca un concetto" aria-label="Cerca un concetto" value="' + esc(filtro.cerca) + '"></div>';
+  h += '<div class="mappa"><div class="card tela"><svg id="grafo" role="img" aria-label="Mappa dei concetti e dei loro collegamenti"></svg>' +
+    '<div class="zoom"><button class="btn" id="z-piu" aria-label="Ingrandisci">+</button><button class="btn" id="z-meno" aria-label="Rimpicciolisci">−</button>' +
+    '<button class="btn" id="z-tutto" aria-label="Mostra tutto" title="Mostra tutto">⤢</button></div>' +
+    '<div class="legenda">' + Object.keys(TRATTO).map(function (t) {
+      return '<span><svg width="34" height="8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="' +
+        TRATTO[t] + '"/></svg>' + NOMI_TIPO[t] + "</span>"; }).join("") +
+    '<span><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5" fill="none" stroke="var(--ink2)" stroke-dasharray="2 2"/></svg>mai verificato</span>' +
+    '<span><svg width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="2" fill="var(--ink2)"/></svg>nota libera</span></div></div>' +
+    '<aside class="card pannello" id="pannello" aria-live="polite"></aside></div>';
+  return h;
+}
+var POSTI = {};
+function disponi() {
+  var visibili = D.concetti.filter(function (c) { return filtro.materie[c.materia]; });
+  var ids = {}; visibili.forEach(function (c) { ids[c.id] = 1; });
+  var archi = D.archi.filter(function (a) { return ids[a.da] && ids[a.a] && (!filtro.ponti || a.ponte); });
+  if (filtro.ponti) { var usati = {}; archi.forEach(function (a) { usati[a.da] = usati[a.a] = 1; });
+    visibili = visibili.filter(function (c) { return usati[c.id]; }); }
+  var mats = MATERIE.filter(function (m) { return filtro.materie[m]; }), centri = {};
+  var R = mats.length > 1 ? 190 + mats.length * 14 : 0;
+  mats.forEach(function (m, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / mats.length;
+    centri[m] = {x: Math.cos(a) * R, y: Math.sin(a) * R * 0.8}; });
+  var per = {}, nodi = visibili.map(function (c, i) {
+    var a = i * 2.39996, r = 24 + 16 * Math.sqrt(i % 9), n = {c: c, x: centri[c.materia].x + Math.cos(a) * r,
+      y: centri[c.materia].y + Math.sin(a) * r, grado: 0};
+    per[c.id] = n; return n; });
+  var lati = archi.map(function (a) { per[a.da].grado++; per[a.a].grado++; return {a: a, s: per[a.da], t: per[a.a]}; });
+  var N = nodi.length, giri = N > 250 ? 140 : 320, K = 122;
+  // Stesse note e stessi legami: riusa le posizioni già calcolate
+  var firma = D.spazio + "|" + nodi.map(function (n) { return n.c.id + "@" + n.c.materia; }).join() + "|" + archi.map(function (a) { return a.da + ">" + a.a; }).join();
+  var noti = POSTI[firma];
+  if (noti) { nodi.forEach(function (n, i) { n.x = noti[i][0]; n.y = noti[i][1]; }); giri = 0; }
+  for (var it = 0; it < giri; it++) {
+    var alfa = 1 - it / giri, i, j;
+    for (i = 0; i < N; i++) { nodi[i].fx = 0; nodi[i].fy = 0; }
+    for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) {
+      var dx = nodi[i].x - nodi[j].x, dy = nodi[i].y - nodi[j].y, d2 = Math.max(dx * dx + dy * dy, 30), d = Math.sqrt(d2), f = K * K / d2;
+      nodi[i].fx += dx / d * f; nodi[i].fy += dy / d * f; nodi[j].fx -= dx / d * f; nodi[j].fy -= dy / d * f; }
+    lati.forEach(function (l) {
+      var dx = l.t.x - l.s.x, dy = l.t.y - l.s.y, d = Math.sqrt(dx * dx + dy * dy) || 1, lung = l.a.ponte ? 190 : 100,
+        f = (d - lung) * (l.a.ponte ? 0.025 : 0.09);
+      l.s.fx += dx / d * f; l.s.fy += dy / d * f; l.t.fx -= dx / d * f; l.t.fy -= dy / d * f; });
+    nodi.forEach(function (n) { var c = centri[n.c.materia];
+      n.fx += (c.x - n.x) * 0.045; n.fy += (c.y - n.y) * 0.045;
+      var m = Math.sqrt(n.fx * n.fx + n.fy * n.fy) || 1, passo = Math.min(m, 28) * alfa;
+      n.x += n.fx / m * passo; n.y += n.fy / m * passo; });
+  }
+  if (!noti) { if (Object.keys(POSTI).length > 20) POSTI = {}; POSTI[firma] = nodi.map(function (n) { return [n.x, n.y]; }); }
+  G.nodi = nodi; G.archi = lati; G.per = per;
+  var xs = nodi.map(function (n) { return n.x; }), ys = nodi.map(function (n) { return n.y; });
+  if (!N) { xs = [0]; ys = [0]; }
+  var x0 = Math.min.apply(0, xs) - 70, x1 = Math.max.apply(0, xs) + 70, y0 = Math.min.apply(0, ys) - 50, y1 = Math.max.apply(0, ys) + 60;
+  var w = Math.max(x1 - x0, 620), hh = Math.max(y1 - y0, 480);
+  G.vb0 = [(x0 + x1 - w) / 2, (y0 + y1 - hh) / 2, w, hh]; G.vb = G.vb0.slice();
+}
+function raggio(n) { return 9 + Math.min(n.grado, 8) * 1.3; }
+var attesa = 0, tutto = false;
+function presto(completo) { tutto = tutto || completo; if (attesa) return;
+  attesa = requestAnimationFrame(function () { var c = tutto; attesa = 0; tutto = false;
+    var svg = $("#grafo"); if (!svg) return; if (c) disegna(); else svg.setAttribute("viewBox", G.vb.join(" ")); }); }
+function disegna() {
+  var svg = $("#grafo"); if (!svg) return;
+  svg.setAttribute("viewBox", G.vb.join(" "));
+  var q = filtro.cerca.trim().toLowerCase(), fuoco = null;
+  if (filtro.scelto && G.per[filtro.scelto]) { fuoco = {}; fuoco[filtro.scelto] = 1;
+    G.archi.forEach(function (l) { if (l.a.da === filtro.scelto) fuoco[l.a.a] = 1; if (l.a.a === filtro.scelto) fuoco[l.a.da] = 1; }); }
+  var h = '<defs><marker id="freccia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+    '<path d="M0 1 L9 5 L0 9 z" fill="context-stroke"/></marker></defs>';
+  G.archi.forEach(function (l) {
+    var dx = l.t.x - l.s.x, dy = l.t.y - l.s.y, d = Math.sqrt(dx * dx + dy * dy) || 1, rs = raggio(l.s) + 4, rt = raggio(l.t) + 6;
+    var spento = fuoco && !(l.a.da === filtro.scelto || l.a.a === filtro.scelto);
+    h += '<line class="arco' + (l.a.ponte ? " ponte" : "") + (spento ? " spento" : "") + '" x1="' + (l.s.x + dx / d * rs).toFixed(1) + '" y1="' +
+      (l.s.y + dy / d * rs).toFixed(1) + '" x2="' + (l.t.x - dx / d * rt).toFixed(1) + '" y2="' + (l.t.y - dy / d * rt).toFixed(1) +
+      '" stroke-width="' + (l.a.ponte ? 1.8 : 1.2) + '" stroke-dasharray="' + TRATTO[l.a.tipo] + '"' +
+      (l.a.tipo === "prerequisito" ? ' marker-end="url(#freccia)"' : "") + "/>";
+  });
+  var etichette = G.nodi.length <= 48;
+  G.nodi.forEach(function (n) {
+    var c = n.c, r = raggio(n), trovato = q && c.titolo.toLowerCase().indexOf(q) >= 0;
+    var spento = (fuoco && !fuoco[c.id]) || (q && !trovato), col = COLORE[c.materia];
+    h += '<g class="nodo' + (spento ? " spento" : "") + '" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' +
+      esc(c.titolo + ", " + c.materia + ", " + statoDi(c.padronanza, c.tipo)[2]) + '" transform="translate(' + n.x.toFixed(1) + "," + n.y.toFixed(1) + ')">';
+    h += '<circle r="' + (r + 14) + '" fill="transparent"/>';
+    if (c.tipo !== "concetto") h += '<rect x="' + (-r) + '" y="' + (-r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" rx="4" fill="' + col + '" stroke="var(--sup)" stroke-width="2"/>';
+    else if (c.padronanza == null) h += '<circle r="' + r + '" fill="' + col + '" fill-opacity=".22" stroke="' + col + '" stroke-width="1.6" stroke-dasharray="3 3"/>';
+    else {
+      h += '<circle r="' + r + '" fill="' + col + '" stroke="var(--sup)" stroke-width="2"/>';
+      var R = r + 4.5, giro = 2 * Math.PI * R, parte = Math.max(0.02, c.padronanza / 5) * giro;
+      h += '<circle r="' + R + '" fill="none" stroke="var(--griglia)" stroke-width="2.5"/>';
+      h += '<circle r="' + R + '" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="' +
+        parte.toFixed(1) + " " + giro.toFixed(1) + '" transform="rotate(-90)"/>';
+    }
+    if (c.id === filtro.scelto) h += '<circle r="' + (r + 10) + '" fill="none" stroke="var(--accento)" stroke-width="2"/>';
+    if (etichette || trovato || n.grado >= 12 || (fuoco && fuoco[c.id])) h += '<text y="' + (r + 20) + '" text-anchor="middle">' +
+      esc(c.titolo.length > 26 ? c.titolo.slice(0, 25) + "…" : c.titolo) + "</text>";
+    h += "</g>";
+  });
+  svg.innerHTML = h;
+}
+function pannello() {
+  var el = $("#pannello"); if (!el) return;
+  var c = PER_ID[filtro.scelto];
+  if (!c) { el.innerHTML = '<h2>Scegli un concetto</h2><p class="piccolo">Clicca un cerchio per vedere la nota, cosa serve per capirlo e a quali materie si collega.</p>' +
+    '<p class="piccolo">Trascina lo sfondo per spostarti, usa la rotellina o i pulsanti per lo zoom.</p>'; return; }
+  var h = '<div class="piccolo">' + pallino(c.materia) + " " + esc(c.materia) + "</div><h2 style='margin:4px 0 8px;font-size:19px'>" + esc(c.titolo) + "</h2>";
+  if (c.tipo === "concetto") h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + badge(c.padronanza) + metro(c.padronanza) +
+    '<span class="piccolo">' + (c.padronanza == null ? "" : num(c.padronanza) + "/5 · ") + c.verifiche + (c.verifiche === 1 ? " verifica" : " verifiche") + "</span></div>";
+  else h += '<div>' + badge(null, c.tipo) + "</div>";
+  if (c.fonte) h += '<p class="piccolo" style="margin-top:10px">Fonte: ' + esc(c.fonte) + "</p>";
+  if (c.testo) h += '<div class="testo">' + md(c.testo) + "</div>";
+  function lista(titolo, voci) {
+    if (!voci.length) return "";
+    return "<h3>" + titolo + '</h3><ul class="lista-link">' + voci.map(function (v) { var o = PER_ID[v.id];
+      return "<li>" + pallino(o.materia) + '<button data-vai="' + esc(o.id) + '">' + esc(o.titolo) + '</button><span class="tipo">' +
+        esc(v.tipo) + (o.materia !== c.materia ? " · " + esc(o.materia) : "") + "</span></li>"; }).join("") + "</ul>";
+  }
+  h += lista("Serve per capirlo", c.entra.filter(function (a) { return a.tipo === "prerequisito"; }).map(function (a) { return {id: a.da, tipo: statoDi(PER_ID[a.da].padronanza, PER_ID[a.da].tipo)[2]}; }));
+  h += lista("Si collega a", c.esce.filter(function (a) { return a.tipo !== "prerequisito"; }).map(function (a) { return {id: a.a, tipo: NOMI_TIPO[a.tipo]}; })
+    .concat(c.entra.filter(function (a) { return a.tipo !== "prerequisito"; }).map(function (a) { return {id: a.da, tipo: NOMI_TIPO[a.tipo]}; })));
+  h += lista("Sblocca", c.esce.filter(function (a) { return a.tipo === "prerequisito"; }).map(function (a) { return {id: a.a, tipo: statoDi(PER_ID[a.a].padronanza, PER_ID[a.a].tipo)[2]}; }));
+  if (c.errori.length) h += "<h3>Errori già fatti</h3><ul style='margin:0 0 12px;padding-left:18px'>" + c.errori.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + "</ul>";
+  if (c.storia.length) h += "<h3>Verifiche</h3><p class='piccolo'>" + c.storia.map(function (s) { return esc(dataBreve(s.t)) + ": <b>" + s.voto + "</b>/5"; }).join(" · ") + "</p>";
+  if (c.tipo === "concetto") h += '<p class="piccolo">Prossimo ripasso: ' + (c.da_ripassare ? "<b>oggi</b>" : esc(dataBreve(c.prossimo))) + "</p>";
+  el.innerHTML = h;
+}
+function scegli(id) { filtro.scelto = filtro.scelto === id ? null : id; disegna(); pannello(); }
+function dopoMappa() {
+  disponi(); disegna(); pannello();
+  var svg = $("#grafo"), presa = null;
+  function punto(e) { var r = svg.getBoundingClientRect(), s = Math.max(G.vb[2] / r.width, G.vb[3] / r.height);
+    return {x: G.vb[0] + G.vb[2] / 2 + (e.clientX - r.left - r.width / 2) * s, y: G.vb[1] + G.vb[3] / 2 + (e.clientY - r.top - r.height / 2) * s, s: s}; }
+  function zoom(k, e) { var p = e ? punto(e) : {x: G.vb[0] + G.vb[2] / 2, y: G.vb[1] + G.vb[3] / 2};
+    var w = Math.min(Math.max(G.vb[2] * k, 160), G.vb0[2] * 3), kk = w / G.vb[2];
+    G.vb = [p.x - (p.x - G.vb[0]) * kk, p.y - (p.y - G.vb[1]) * kk, w, G.vb[3] * kk]; presto(false); }
+  svg.addEventListener("wheel", function (e) { e.preventDefault(); zoom(e.deltaY > 0 ? 1.12 : 0.89, e); }, {passive: false});
+  svg.addEventListener("pointerdown", function (e) {
+    var g = e.target.closest(".nodo"), p = punto(e);
+    presa = {nodo: g ? G.per[g.dataset.id] : null, x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, mosso: false, vb: G.vb.slice(), s: p.s};
+    svg.setPointerCapture(e.pointerId); svg.classList.add("trascina"); });
+  svg.addEventListener("pointermove", function (e) {
+    if (!presa) return;
+    if (Math.abs(e.clientX - presa.cx) + Math.abs(e.clientY - presa.cy) > 4) presa.mosso = true;
+    if (!presa.mosso) return;
+    if (presa.nodo) { var p = punto(e); presa.nodo.x = p.x; presa.nodo.y = p.y; }
+    else { G.vb[0] = presa.vb[0] - (e.clientX - presa.cx) * presa.s; G.vb[1] = presa.vb[1] - (e.clientY - presa.cy) * presa.s; }
+    presto(!!presa.nodo); });
+  svg.addEventListener("pointerup", function () {
+    svg.classList.remove("trascina");
+    if (presa && !presa.mosso) { if (presa.nodo) scegli(presa.nodo.c.id); else if (filtro.scelto) scegli(filtro.scelto); }
+    presa = null; });
+  svg.addEventListener("keydown", function (e) { var g = e.target.closest(".nodo");
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); scegli(g.dataset.id); } });
+  $("#z-piu").onclick = function () { zoom(0.8); }; $("#z-meno").onclick = function () { zoom(1.25); };
+  $("#z-tutto").onclick = function () { G.vb = G.vb0.slice(); presto(false); };
+  $("#barra").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (!b) return;
+    filtro.materie[b.dataset.m] = !filtro.materie[b.dataset.m]; b.setAttribute("aria-pressed", filtro.materie[b.dataset.m]);
+    disponi(); disegna(); });
+  $("#solo-ponti").onchange = function (e) { filtro.ponti = e.target.checked; disponi(); disegna(); };
+  $("#cerca").oninput = function (e) { filtro.cerca = e.target.value; presto(true); };
+  $("#pannello").addEventListener("click", function (e) { var b = e.target.closest("[data-vai]"); if (!b) return;
+    var c = PER_ID[b.dataset.vai]; if (!filtro.materie[c.materia]) { filtro.materie[c.materia] = true; mostra(); }
+    filtro.scelto = c.id; if (!G.per[c.id]) { filtro.ponti = false; mostra(); return; } disegna(); pannello(); });
+}
+
+/* ---------------------------------------------------------------- STORIA */
+// "Corso - Materia": se quasi tutte le aree hanno lo stesso prefisso, mostra solo la materia
+function corto(m) { var i = m.indexOf(" - "); if (i < 0) return m; var p = m.slice(0, i + 3);
+  return MATERIE.length > 4 && MATERIE.filter(function (x) { return x.indexOf(p) === 0; }).length >= MATERIE.length * 0.6 ? m.slice(i + 3) : m; }
+function vStoria() {
+  var t = D.storia.totali, h = "<h1>La mia storia</h1><div class='sotto'>Come sta crescendo il tuo cervello, giorno per giorno.</div>";
+  if (D.storia.simulati) h += '<div class="card sez"><b>Contiene dati simulati.</b> <span class="piccolo">' + D.storia.simulati + ' attività sono di esempio: servono solo a riempire questa pagina. Per toglierle cancella storia-simulata.jsonl nella cartella dello spazio.</span></div>';
+  h += '<div class="griglia g4">' + tile(t.verifiche, "verifiche fatte", "domande a cui hai risposto") +
+    tile(Math.round(t.minuti / 60), "ore di studio", t.sessioni + " sessioni registrate") +
+    tile(D.panoramica.concetti, "concetti", "in " + MATERIE.length + (MATERIE.length === 1 ? " materia" : " materie")) +
+    tile(t.ponti, "ponti tra materie", "collegamenti tra corsi diversi") + "</div>";
+  h += '<div class="card sez"><h2>Costanza · ultimo anno</h2><div class="calore" id="calore"></div>' +
+    '<div class="piccolo" style="margin-top:10px;display:flex;gap:6px;align-items:center">meno ' +
+    [0, 1, 2, 3, 4].map(function (i) { return '<i style="width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--h' + i + ')"></i>'; }).join("") + " più attività</div></div>";
+  h += '<div class="griglia g2 sez"><div class="card grafico"><h2>Padronanza media (da 0 a 5)</h2><div id="g-media"></div></div>' +
+    '<div class="card grafico"><h2>Concetti nel cervello</h2><div id="g-concetti"></div></div></div>';
+  h += '<div class="card sez"><h2>Diario</h2><ul class="tempo" id="diario"></ul><button class="btn" id="altro" hidden>Mostra i giorni precedenti</button></div>';
+  return h;
+}
+var giorniMostrati = 7;
+function dopoStoria() {
+  var att = D.storia.attivita, oggi = new Date(D.oggi + "T12:00:00"), h = "";
+  var fine = new Date(oggi); fine.setDate(fine.getDate() + (7 - (fine.getDay() || 7)));
+  for (var i = 53 * 7 - 1; i >= 0; i--) {
+    var d = new Date(fine); d.setDate(d.getDate() - i);
+    var iso = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), n = att[iso] || 0;
+    var liv = n === 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : n <= 7 ? 3 : 4;
+    h += d > oggi ? '<i class="fuori"></i>' : '<i style="background:var(--h' + liv + ')" data-f="' + esc(dataLunga(iso) + ": " + (n ? n + " attività" : "nessuna attività")) + '"></i>';
+  }
+  $("#calore").innerHTML = h; $("#calore").scrollLeft = 99999;
+  var a = D.storia.andamento;
+  linea($("#g-media"), a.map(function (p) { return {x: p.giorno, y: p.media}; }), 0, 5, function (v) { return num(v) + "/5"; });
+  linea($("#g-concetti"), a.map(function (p) { return {x: p.giorno, y: p.concetti}; }), 0, null, function (v) { return v + " concetti"; });
+  diario();
+  $("#altro").onclick = function () { giorniMostrati += 14; diario(); };
+}
+function diario() {
+  var ICO = {sessione: "S", risposta: "V", concetto: "+", collegamento: "↔", esame: "E", cattura: "↓", ricorda: "♥"}, giorni = {}, ordine = [];
+  D.storia.diario.slice().reverse().forEach(function (e) { var g = e.t.slice(0, 10);
+    if (!giorni[g]) { giorni[g] = []; ordine.push(g); } giorni[g].push(e); });
+  var h = "";
+  ordine.slice(0, giorniMostrati).forEach(function (g) {
+    h += '<li class="giorno">' + esc(dataLunga(g)) + "</li>";
+    giorni[g].slice(0, 12).forEach(function (e) {
+      h += '<li><span class="ico" aria-hidden="true">' + ICO[e.tipo] + '</span><div><div>' + esc(e.testo) + (e.simulato ? ' <span class="piccolo">(simulato)</span>' : '') + "</div>" +
+        (e.nota ? '<div class="piccolo">' + esc(e.nota) + "</div>" : "") + "</div></li>"; });
+    if (giorni[g].length > 12) h += '<li class="piccolo">e altre ' + (giorni[g].length - 12) + " attività</li>";
+  });
+  $("#diario").innerHTML = h || '<li class="piccolo">Ancora nessuna attività.</li>';
+  $("#altro").hidden = ordine.length <= giorniMostrati;
+}
+function linea(el, punti, ymin, ymax, fmt) {
+  var validi = punti.filter(function (p) { return p.y != null; });
+  if (validi.length < 2) { el.innerHTML = '<p class="piccolo">Servono almeno due giorni di dati.</p>'; return; }
+  var W = 520, H = 190, ml = 30, mr = 12, mt = 10, mb = 24;
+  if (ymax == null) { ymax = Math.max.apply(0, validi.map(function (p) { return p.y; })); ymax = Math.max(5, Math.ceil(ymax / 5) * 5); }
+  function X(i) { return ml + i / (punti.length - 1) * (W - ml - mr); }
+  function Y(v) { return mt + (1 - (v - ymin) / (ymax - ymin)) * (H - mt - mb); }
+  var h = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Grafico nel tempo">';
+  for (var k = 0; k <= 5; k++) { var v = ymin + (ymax - ymin) * k / 5;
+    h += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--griglia)"/>' +
+      '<text x="' + (ml - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + Math.round(v) + "</text>"; }
+  var d = "", primo = true, ultimo = null;
+  punti.forEach(function (p, i) { if (p.y == null) return; d += (primo ? "M" : "L") + X(i).toFixed(1) + " " + Y(p.y).toFixed(1); primo = false; ultimo = i; });
+  h += '<path d="' + d + '" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  h += '<circle cx="' + X(ultimo) + '" cy="' + Y(punti[ultimo].y) + '" r="4" fill="var(--s1)" stroke="var(--sup)" stroke-width="2"/>';
+  [0, Math.floor((punti.length - 1) / 2), punti.length - 1].forEach(function (i, n) {
+    h += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="' + ["start", "middle", "end"][n] + '">' + esc(dataBreve(punti[i].x) + (punti.length > 200 ? " " + punti[i].x.slice(0, 4) : "")) + "</text>"; });
+  h += '<line class="mirino" y1="' + mt + '" y2="' + (H - mb) + '" stroke="var(--asse)" visibility="hidden"/>' +
+    '<circle class="punto" r="4" fill="var(--s1)" stroke="var(--sup)" stroke-width="2" visibility="hidden"/></svg>';
+  el.innerHTML = h;
+  var svg = $("svg", el), mir = $(".mirino", el), pt = $(".punto", el);
+  svg.addEventListener("pointermove", function (e) {
+    var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+    var i = Math.round((x - ml) / (W - ml - mr) * (punti.length - 1)); i = Math.max(0, Math.min(punti.length - 1, i));
+    if (punti[i].y == null) { nascondi(); return; }
+    mir.setAttribute("x1", X(i)); mir.setAttribute("x2", X(i)); mir.setAttribute("visibility", "visible");
+    pt.setAttribute("cx", X(i)); pt.setAttribute("cy", Y(punti[i].y)); pt.setAttribute("visibility", "visible");
+    fumetto(e, dataLunga(punti[i].x) + ": " + fmt(punti[i].y)); });
+  function nascondi() { mir.setAttribute("visibility", "hidden"); pt.setAttribute("visibility", "hidden"); $("#fumetto").style.display = "none"; }
+  svg.addEventListener("pointerleave", nascondi);
+}
+function fumetto(e, testo) { var f = $("#fumetto"); f.textContent = testo; f.style.display = "block";
+  f.style.left = Math.min(e.clientX + 12, window.innerWidth - f.offsetWidth - 8) + "px"; f.style.top = (e.clientY + 14) + "px"; }
+document.addEventListener("pointermove", function (e) { var t = e.target.closest && e.target.closest("[data-f]");
+  if (t) fumetto(e, t.dataset.f); else if (!e.target.closest || !e.target.closest(".grafico svg")) $("#fumetto").style.display = "none"; });
+
+/* ---------------------------------------------------------------- LACUNE */
+function vLacune() {
+  var L = D.lacune, h = "<h1>Lacune</h1><div class='sotto'>I concetti in cui sei debole, con la causa più probabile. " +
+    "Parti da quelli segnati «parti da qui»: sono la radice, sistemarli sblocca gli altri.</div>";
+  if (!L.lacune.length) h += '<div class="card vuoto">Nessun concetto debole tra quelli verificati.</div>';
+  L.lacune.forEach(function (l) {
+    h += '<div class="card lacuna' + (l.radice ? " radice" : "") + '" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+      pallino(l.materia) + "<b style='font-size:16px'>" + esc(l.titolo) + '</b><span class="piccolo">' + esc(l.materia) + "</span>" +
+      (l.radice ? '<span class="stato debole">! parti da qui</span>' : "") + '<span style="margin-left:auto;display:flex;gap:8px;align-items:center"><span class="piccolo">' +
+      num(l.padronanza) + "/5</span>" + metro(l.padronanza) + "</span></div>";
+    if (l.cause_probabili.length) h += '<div class="catena"><span class="piccolo">Causa probabile:</span>' + l.cause_probabili.map(function (c) {
+      return '<a class="chip" href="#mappa" data-vai="' + esc(c.id) + '">' + pallino(c.materia) + esc(c.titolo) + " · " + num(c.padronanza) + "/5</a>"; }).join("") + "</div>";
+    if (l.prerequisiti_mai_verificati.length) h += '<div class="catena"><span class="piccolo">Prerequisiti mai verificati:</span>' +
+      l.prerequisiti_mai_verificati.map(function (c) { return '<a class="chip" href="#mappa" data-vai="' + esc(c.id) + '">' + esc(c.titolo) + "</a>"; }).join("") + "</div>";
+    if (l.blocca.length) h += '<div class="catena"><span class="piccolo">Sistemarlo sblocca:</span>' + l.blocca.map(function (c) {
+      return '<a class="chip" href="#mappa" data-vai="' + esc(c.id) + '">' + esc(c.titolo) + "</a>"; }).join("") + "</div>";
+    if (l.errori_tipici.length) h += '<div class="piccolo">Errori già fatti: ' + l.errori_tipici.map(esc).join("; ") + "</div>";
+    h += "</div>";
+  });
+  h += '<p class="piccolo">' + L.mai_verificati + " concetti non sono mai stati verificati: finché non rispondi a una domanda, Sinapsi non può sapere se li sai.</p>";
+  return h;
+}
+document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[data-vai]");
+  if (a && PER_ID[a.dataset.vai]) { filtro.scelto = a.dataset.vai; filtro.ponti = false; filtro.materie[PER_ID[a.dataset.vai].materia] = true; } });
+
+/* --------------------------------------------------------------- RIPASSO */
+function vRipasso() {
+  return "<h1>Ripasso</h1><div class='sotto'>Schede veloci, senza AI. Prova a rispondere a mente, poi guarda la nota e datti un voto onesto.</div>" +
+    '<div class="card scheda" id="scheda"></div><p class="piccolo" style="text-align:center;margin-top:14px">' +
+    'Per un ripasso vero chiedi alla tua AI: «interrogami». Farà domande, correggerà gli errori e registrerà i voti.</p>';
+}
+function dopoRipasso() { if (!coda) coda = D.ripassi.slice(); scheda(false); }
+function scheda(aperta) {
+  var el = $("#scheda"); if (!el) return;
+  if (!coda.length) { el.innerHTML = '<div class="titolo">Fatto.</div><p>Per oggi non c\'è altro da ripassare.</p>' +
+    (votiLocali && (D.demo || D.statico) ? '<p class="piccolo">Sei nei dati di esempio: i voti non sono stati salvati.</p>' : ""); return; }
+  var c = PER_ID[coda[0]];
+  var h = '<div class="piccolo">' + pallino(c.materia) + " " + esc(c.materia) + " · ne restano " + coda.length + '</div><div class="titolo">' + esc(c.titolo) + "</div>";
+  if (!aperta) h += '<p>Sapresti spiegarlo a un compagno?</p><button class="btn primario" id="apri">Mostra la nota</button>';
+  else {
+    h += '<div class="testo">' + (c.testo ? md(c.testo) : "<p>Nessuna nota salvata.</p>") + (c.fonte ? '<p class="piccolo">Fonte: ' + esc(c.fonte) + "</p>" : "") + "</div>";
+    h += '<p class="piccolo">Come è andata?</p><div class="voti">' + [["0", "buio"], ["1", "quasi nulla"], ["2", "sbagliato"], ["3", "con fatica"], ["4", "bene"], ["5", "perfetto"]]
+      .map(function (v) { return '<button class="btn" data-voto="' + v[0] + '"><b>' + v[0] + "</b><small>" + v[1] + "</small></button>"; }).join("") + "</div>";
+  }
+  el.innerHTML = h;
+  if (!aperta) { $("#apri").onclick = function () { scheda(true); }; $("#apri").focus(); return; }
+  el.querySelectorAll("[data-voto]").forEach(function (b) { b.onclick = function () {
+    var id = coda.shift(), voto = +b.dataset.voto; votiLocali++;
+    if (soloLettura()) { scheda(false); return; }
+    manda("/api/risposta", {id: id, voto: voto}).then(function () { return carica(true); })
+      .catch(function () { el.insertAdjacentHTML("beforeend", '<p class="stato debole" style="margin-top:12px">! Voto non salvato: Sinapsi è ancora aperto?</p>'); })
+      .then(function () { scheda(false); });
+  }; });
+}
+
+/* -------------------------------------------------------------- CERVELLO */
+var NOMI_PROPOSTA = {"doppione": "Possibile doppione", "riferimento-rotto": "Rimando rotto", "isolata": "Nota isolata", "senza-fonte": "Senza fonte",
+  "errore-ricorrente": "Errore ricorrente", "inbox-ferma": "Inbox ferma", "mai-verificati": "Mai verificati"};
+function vCervello() {
+  var h = "<h1>Cervello</h1><div class='sotto'>Quello che il cervello fa oltre ad archiviare: raccoglie, riordina e impara come sei fatto. " +
+    "Propone, non modifica: decidi sempre tu.</div>";
+  h += '<div class="card sez" style="margin-bottom:16px"><h2>Bozze da confermare · ' + D.bozze.length + "</h2>";
+  if (!D.bozze.length) h += '<p class="piccolo">Nessuna bozza. Quello che la tua AI salva mentre studi compare qui, e non conta finché non dici sì.</p>';
+  else h += '<p class="piccolo">Proposte dalla tua AI. Non contano in mappa, ripassi e lacune finché non le confermi.</p>';
+  D.bozze.forEach(function (b, i) {
+    h += '<div class="voce"><div class="piccolo">' + esc(dataBreve(b.quando)) + "</div><div><b>" + esc(b.cosa) + "</b></div><div>" + esc(b.testo) + "</div>" +
+      (b.problema ? '<div class="stato debole">! ' + esc(b.problema) + "</div>" : "") +
+      '<div class="azioni"><button class="btn" data-bsi="' + i + '">Conferma</button><button class="btn" data-bno="' + i + '">Scarta</button></div></div>'; });
+  if (D.bozze.length > 1) h += '<div class="azioni" style="margin-top:10px"><button class="btn primario" data-btutte="1">Conferma tutte</button></div>';
+  h += '<div class="piccolo" id="bo-msg"></div></div>';
+  h += '<div class="griglia g2"><div class="card"><h2>Da smistare · ' + D.inbox.length + "</h2>";
+  if (!D.inbox.length) h += '<p class="piccolo">La inbox è vuota. Ci finiscono le catture e i file che metti nella cartella <code>inbox</code> dello spazio.</p>';
+  D.inbox.forEach(function (v, i) {
+    h += '<div class="voce"><div class="piccolo">' + esc(dataBreve(v.quando)) + (v.leggibile ? "" : " · " + esc(v.file)) + "</div><div>" +
+      (v.leggibile ? esc(v.testo) : "File da aprire con la tua AI o a mano.") + '</div><div class="azioni">' +
+      (v.leggibile ? '<input class="campo" placeholder="Titolo" data-t="' + i + '" style="flex:1 1 120px"><input class="campo" placeholder="Area" data-a="' + i + '" style="flex:1 1 90px">' +
+        '<button class="btn" data-nota="' + i + '">Crea nota</button>' : "") +
+      '<button class="btn" data-arch="' + i + '">Archivia</button></div></div>'; });
+  if (D.inbox.length) h += '<p class="piccolo" style="margin-top:10px">Oppure di\' alla tua AI: «smista la inbox». Proporrà le note da ricavare e aspetterà il tuo sì. Gli originali finiscono in <code>fonti</code>, non vengono cancellati.</p>';
+  h += '<div class="piccolo" id="in-msg"></div></div>';
+  h += '<div class="card profilo"><h2>Cosa so di te</h2>';
+  var righe = D.profilo.split("\n").filter(function (r) { return r.indexOf("- ") === 0; });
+  if (!righe.length) h += '<p class="piccolo">Ancora niente. Quando dici alla tua AI come preferisci studiare, cosa ti riesce difficile o che obiettivi hai, lo salva qui con la sua origine.</p>';
+  else h += "<ul>" + righe.map(function (r) { var m = r.slice(2).match(/^(.*?)\s*_\((.*)\)_$/);
+    return "<li>" + esc(m ? m[1] : r.slice(2)) + (m ? " <em>" + esc(m[2]) + "</em>" : "") + "</li>"; }).join("") + "</ul>";
+  h += '<p class="piccolo" style="margin-top:10px">È il file <code>profilo.md</code> dello spazio: puoi correggerlo o cancellare righe quando vuoi.</p></div></div>';
+  h += '<div class="card sez"><h2>Manutenzione · ' + D.manutenzione.totale + (D.manutenzione.totale === 1 ? " proposta" : " proposte") + "</h2>";
+  if (!D.manutenzione.totale) h += '<p class="piccolo">Niente da riordinare.</p>';
+  D.manutenzione.proposte.forEach(function (x) {
+    h += '<div class="voce"><div class="etichetta">' + esc(NOMI_PROPOSTA[x.tipo] || x.tipo) + "</div><div><b>" + esc(x.titolo) + "</b></div><div>" + esc(x.perche) +
+      '</div><div class="piccolo">' + esc(x.cosa_fare) + "</div>" + (x.note.length ? '<div class="azioni">' + x.note.slice(0, 6).map(function (id) {
+        return PER_ID[id] ? '<a class="chip" href="#mappa" data-vai="' + esc(id) + '">' + pallino(PER_ID[id].materia) + esc(PER_ID[id].titolo) + "</a>" : ""; }).join("") + "</div>" : "") + "</div>"; });
+  if (D.manutenzione.totale) h += '<p class="piccolo" style="margin-top:10px">Di\' alla tua AI: «riordina il cervello». Te le passa una alla volta e applica solo quelle a cui dici sì.</p>';
+  h += "</div>";
+  h += '<div class="card sez"><h2>Spazi</h2><p class="piccolo">Ogni spazio è un cervello separato, con le sue note e la sua storia. Un\'AI collegata a uno spazio legge quello e, in più, solo gli spazi aperti. ' +
+    "Uno spazio privato lo legge soltanto l'AI che colleghi tu a quello spazio.</p>";
+  D.spazi.forEach(function (x) { h += '<div class="riga"><div class="cresci"><b>' + esc(x.nome) + "</b></div>" +
+    '<span class="stato ' + (x.privato ? "media" : "solida") + '">' + (x.privato ? "privato" : "aperto") + "</span></div>"; });
+  if (!soloLettura()) h += '<div class="azioni" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><input class="campo" id="sp-nome" placeholder="Nuovo spazio, es. Lavoro">' +
+    '<label class="piccolo"><input type="checkbox" id="sp-priv" checked> privato</label><button class="btn" id="sp-ok">Crea</button><span class="piccolo" id="sp-msg"></span></div>';
+  return h + "</div>";
+}
+function dopoCervello() {
+  var v = $("#vista");
+  v.onclick = function (e) {
+    var n = e.target.closest("[data-nota]"), a = e.target.closest("[data-arch]"), msg = $("#in-msg");
+    var bs = e.target.closest("[data-bsi]"), bn = e.target.closest("[data-bno]"), bt = e.target.closest("[data-btutte]");
+    if (bs || bn || bt) {
+      var mb = $("#bo-msg");
+      if (soloLettura()) { mb.textContent = "Qui non si modifica nulla."; return; }
+      var ids = bt ? D.bozze.map(function (x) { return x.id; }) : [D.bozze[+(bs ? bs.dataset.bsi : bn.dataset.bno)].id];
+      manda("/api/bozze", {ids: ids, scarta: !!bn}).then(function () { return carica(true); }).then(mostra)
+        .catch(function (x) { mb.textContent = "Non riuscito: " + x.message; });
+      return;
+    }
+    if (!n && !a) return;
+    if (soloLettura()) { msg.textContent = "Sei nei dati di esempio: qui non si modifica nulla."; return; }
+    var i = +(n || a).dataset[n ? "nota" : "arch"], voce = D.inbox[i], fatto;
+    if (a) fatto = manda("/api/archivia", {file: voce.file});
+    else { var t = $('[data-t="' + i + '"]').value.trim(), ar = $('[data-a="' + i + '"]').value.trim();
+      if (!t || !ar) { msg.textContent = "Servono titolo e area."; return; }
+      fatto = manda("/api/nota", {titolo: t, materia: ar, contenuto: voce.testo, file: voce.file}); }
+    fatto.then(function () { return carica(true); }).then(mostra).catch(function (x) { msg.textContent = "Non riuscito: " + x.message; });
+  };
+  var ok = $("#sp-ok"); if (!ok) return;
+  ok.onclick = function () { manda("/api/spazio", {nome: $("#sp-nome").value, privato: $("#sp-priv").checked})
+    .then(function (r) { SPAZIO = r.id; ricorda(); return carica(true); }).then(mostra)
+    .catch(function (x) { $("#sp-msg").textContent = x.message; }); };
+}
+
+/* --------------------------------------------------------------- COLLEGA */
+function vCollega() {
+  var h = "<h1>Collega la tua AI</h1><div class='sotto'>Sinapsi è la memoria, l'AI è il tutor. Funziona con l'assistente che preferisci.</div>";
+  h += '<div class="griglia g2"><div class="card"><h2>1 · Assistenti che supportano MCP</h2>' +
+    "<p>MCP è lo standard con cui gli assistenti AI si collegano a strumenti esterni. Se il tuo assistente permette di aggiungere un server MCP locale, " +
+    "incolla questo blocco nelle sue impostazioni e riavvialo.</p>";
+  if (D.collega) h += '<pre id="cfg">' + esc(JSON.stringify(D.collega.config, null, 2)) + '</pre><button class="btn primario" data-copia="cfg">Copia</button>' +
+    '<p class="piccolo" style="margin-top:10px">I percorsi sono già quelli di questo computer e il blocco collega lo spazio «' + esc(nomeSpazio()) + '». Poi scrivi all\'AI: «usa Sinapsi, sto studiando…».</p>' +
+    '<p class="piccolo"><b>App desktop di Claude:</b> non serve incollare nulla. Apri un terminale nella cartella di Sinapsi e lancia <code>python sinapsi.py collega --claude-desktop --spazio ' +
+    esc(D.spazio) + "</code>, poi chiudi e riapri l'app. Viene fatta una copia di sicurezza della configurazione.</p>" +
+    '<p class="piccolo">Quello che l\'AI legge da Sinapsi viene inviato al servizio che usi. Collega uno spazio privato solo se ti va bene.</p>';
+  else h += '<p class="piccolo">Apri Sinapsi sul tuo computer (doppio clic su «avvia») per vedere qui il blocco con i tuoi percorsi.</p>';
+  h += '</div><div class="card"><h2>2 · Qualsiasi altra chat AI</h2><p>Nessun collegamento: Sinapsi prepara un riassunto della tua memoria ' +
+    "(regole del tutor, concetti collegati, lacune) da incollare all'inizio della chat.</p>";
+  if (D.statico) h += '<p class="piccolo">Disponibile quando apri Sinapsi sul tuo computer.</p>';
+  else h += '<div class="barra"><input type="search" id="arg" placeholder="Cosa stai studiando? Es. legge di Faraday" style="flex:1;min-width:0" aria-label="Argomento">' +
+    '<button class="btn" id="genera">Prepara</button></div><textarea id="ctx" readonly hidden></textarea><button class="btn primario" data-copia="ctx" id="copia-ctx" hidden>Copia</button>';
+  h += "</div></div>";
+  h += '<div class="card sez"><h2>Cosa dire alla tua AI</h2><div class="frasi">' + [
+    ["«Sto studiando la legge di Faraday»", "Cerca i concetti collegati e ti fa i rimandi alle materie già fatte."],
+    ["«Carica questi appunti di Analisi»", "Trasforma appunti, foto o slide in concetti e propone i collegamenti."],
+    ["«Spiegami il flusso di un campo»", "Spiegazione a tre livelli, con le tue fonti e la tua notazione."],
+    ["«Interrogami»", "Una domanda alla volta, con voto: aggiorna padronanza e ripassi."],
+    ["«Cosa non so?»", "Legge le lacune e ti dice da quale prerequisito ripartire."],
+    ["«Preparami all'esame di Fisica 2»", "Piano di ripasso fino alla data e simulazione d'esame."]
+  ].map(function (f) { return "<div><b>" + f[0] + '</b><div class="piccolo">' + f[1] + "</div></div>"; }).join("") + "</div></div>";
+  return h;
+}
+function nomeSpazio() { var x = D.spazi.filter(function (y) { return y.id === D.spazio; })[0]; return x ? x.nome : D.spazio; }
+function dopoCollega() {
+  var g = $("#genera"); if (!g) return;
+  function genera() { fetch("/api/contesto" + qs("argomento=" + encodeURIComponent($("#arg").value)))
+    .then(function (r) { return r.json(); }).then(function (j) { var t = $("#ctx"); t.value = j.testo; t.hidden = false; $("#copia-ctx").hidden = false; }); }
+  g.onclick = genera; $("#arg").onkeydown = function (e) { if (e.key === "Enter") genera(); };
+}
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-copia]"); if (!b) return;
+  var el = document.getElementById(b.dataset.copia), testo = el.value || el.textContent;
+  function fatto() { b.textContent = "Copiato"; setTimeout(function () { b.textContent = "Copia"; }, 1500); }
+  function aMano() { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    if (el.select) el.select(); b.textContent = "Selezionato: premi Ctrl+C"; }
+  try { navigator.clipboard.writeText(testo).then(fatto, aMano); } catch (x) { aMano(); } });
+
+/* ----------------------------------------------------------------- AVVIO */
+function ricorda() { try { localStorage.setItem("sinapsi-spazio", SPAZIO || ""); } catch (x) {} }
+function adotta(dati) { D = dati; SPAZIO = D.spazio; coda = null; filtro.scelto = null; filtro.materie = {}; prepara(); }
+function carica(silenzioso) {
+  if (window.__DATI__) { TUTTI = window.__DATI__.tutti; adotta(TUTTI[SPAZIO] || TUTTI[window.__DATI__.predefinito]); if (!silenzioso) mostra(); return Promise.resolve(); }
+  return fetch("/api/dati" + qs()).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) { var scelto = filtro.scelto, mat = filtro.materie, c = coda, stesso = D && D.spazio === j.spazio;
+      adotta(j); if (stesso) { filtro.scelto = scelto; coda = c; Object.keys(mat).forEach(function (m) { if (m in filtro.materie) filtro.materie[m] = mat[m]; }); }
+      if (!silenzioso) mostra(); })
+    .catch(function () { if (!silenzioso) $("#vista").innerHTML = '<div class="card vuoto">Non riesco a leggere i dati. Controlla che Sinapsi sia ancora aperto e ricarica la pagina.</div>'; });
+}
+try { SPAZIO = localStorage.getItem("sinapsi-spazio") || null; } catch (x) {}
+$("#spazio").onchange = function (e) { SPAZIO = e.target.value; ricorda(); carica(); };
+window.addEventListener("hashchange", function () { if (D) { mostra(); $("#vista").focus({preventScroll: true}); window.scrollTo(0, 0); } });
+carica();
+</script>
+</body>
+</html>
