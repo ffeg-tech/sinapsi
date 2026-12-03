@@ -354,6 +354,63 @@ class TestSpazi(unittest.TestCase):
         for d in (self.radice, self.radice / "universita"):
             self.assertIn("*", (d / ".gitignore").read_text(encoding="utf-8").splitlines())
 
+    def test_spazio_nuovo_protetto_subito(self):
+        from sinapsi.spazi import Casa
+        Casa(self.radice).crea("Tesi")
+        self.assertTrue((self.radice / "tesi" / ".gitignore").exists())
+
+    def test_vault_nella_cartella_del_programma(self):
+        from sinapsi import spazi
+        from unittest import mock
+        (self.radice / ".git").mkdir(parents=True)
+        with mock.patch.object(spazi, "PROGETTO", self.radice.resolve()):
+            spazi.Casa(self.radice).crea("Tesi")
+        self.assertTrue((self.radice / "tesi" / ".gitignore").exists())
+        self.assertFalse((self.radice / ".gitignore").exists())
+
+    def test_registro_mancante_con_soli_spazi_creati(self):
+        from sinapsi.spazi import Casa
+        for cartella in ("tesi/materie", "materie"):
+            radice = self.radice / ("caso-" + cartella.split("/")[0])
+            (radice / cartella).mkdir(parents=True)
+            elenco = Casa(radice).elenco()
+            self.assertTrue(all(s["privato"] for s in elenco), cartella)
+        self.assertIn("tesi", [s["id"] for s in Casa(self.radice / "caso-tesi").elenco()])
+
+    def test_registri_strani(self):
+        from sinapsi.spazi import Casa
+        Casa(self.radice)
+        f = self.radice / "spazi.json"
+        f.write_text('{"predefinito": [], "spazi": {"universita": {"privato": true}}}', encoding="utf-8")
+        self.assertEqual(Casa(self.radice).chiave(), "universita")
+        for rotto in ("[" * 100000, '{"spazi": {"../fuori": {"privato": false}}}',
+                      '{"spazi": {"universita": {"privato": true}, "universita": {"privato": false}}}'):
+            f.write_text(rotto, encoding="utf-8")
+            self.assertTrue(all(s["privato"] for s in Casa(self.radice).elenco()), rotto[:60])
+        self.assertFalse((self.radice.parent / "fuori").exists())
+        Casa(self.radice).crea("Tesi")
+        self.assertEqual((self.radice / "spazi-rovinato-1.json").read_text(encoding="utf-8"), rotto)
+
+    def test_inbox_percorso_solo_per_file_non_testuali(self):
+        from sinapsi.spazi import Casa
+        c = Casa(self.radice).cervello("universita")
+        c.cattura("ciao")
+        (c.vault.dir_inbox / "foto.jpg").write_bytes(b"x")
+        voci = {v["file"].split(".")[-1]: v for v in c.vault.inbox()}
+        self.assertNotIn("percorso", voci["md"])
+        self.assertIn("percorso", voci["jpg"])
+
+    def test_export_nasconde_nome_cattura(self):
+        from sinapsi.spazi import Casa
+        casa = Casa(self.radice)
+        c = casa.cervello("universita")
+        f = c.cattura("xsegretissima")["file"]
+        c.aggiungi_concetto("Nota", "Analisi 1", fonte=c.archivia_cattura(f)["spostato_in"])
+        c.aggiungi_concetto("Altra", "Analisi 1", fonte="Dispensa cap. 3")
+        html = web.esporta(casa, Path(self._tmp.name) / "m.html").read_text(encoding="utf-8")
+        self.assertNotIn("xsegretissima", html)
+        self.assertIn("Dispensa cap. 3", html)
+
     def test_vault_gia_repository_non_toccato(self):
         from sinapsi.spazi import Casa
         (self.radice / ".git").mkdir(parents=True)

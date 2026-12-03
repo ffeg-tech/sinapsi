@@ -196,7 +196,7 @@ class Vault:
         for p in sorted(self.dir_inbox.iterdir()):
             if not p.is_file() or p.name.startswith(".") or p.suffix == ".tmp":
                 continue
-            voce = {"file": p.name, "percorso": str(p),
+            voce = {"file": p.name,
                     "quando": datetime.fromtimestamp(p.stat().st_mtime).replace(microsecond=0).isoformat(),
                     "testo": None}
             m = re.match(r"(\d{8})T(\d{6})-", p.name)
@@ -208,6 +208,8 @@ class Vault:
                     voce["testo"] = p.read_text(encoding="utf-8")[:6000]
                 except (OSError, UnicodeDecodeError):
                     pass
+            if voce["testo"] is None:      # il percorso serve solo per aprire foto e PDF
+                voce["percorso"] = str(p)
             voci.append(voce)
         return voci
 

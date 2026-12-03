@@ -189,7 +189,10 @@ def gestisci(cervello: Cervello, msg: dict, sessione: dict = None):
             return ok({"content": [{"type": "text", "text": testo}], "isError": False})
         except KeyError as e:
             return ok({"content": [{"type": "text", "text": "Manca il parametro %s." % e}], "isError": True})
-        except (ValueError, TypeError, OSError) as e:
+        except OSError as e:               # str(e) conterrebbe il percorso del computer
+            return ok({"content": [{"type": "text", "text": "Errore: %s" % (e.strerror or "errore di file")}],
+                       "isError": True})
+        except (ValueError, TypeError) as e:
             return ok({"content": [{"type": "text", "text": "Errore: %s" % e}], "isError": True})
     if metodo == "prompts/list":
         return ok({"prompts": [{"name": n, "description": p["descrizione"], "arguments": p["argomenti"]}

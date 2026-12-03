@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -105,6 +106,9 @@ def _solo_mappa(dati: dict):
     dati["storia"]["diario"] = []
     for c in dati["concetti"]:
         c["errori"] = []
+        # il nome del file di una cattura contiene l'inizio del suo testo
+        if re.search(r"(^|[\s/\\])(fonti|inbox)[/\\]|\d{8}T\d{6}-", c["fonte"]):
+            c["fonte"] = "appunto personale"
     for v in dati["lacune"]["lacune"]:
         v["errori_tipici"] = []
 

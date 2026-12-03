@@ -20,7 +20,7 @@ volta il punto da cui ripartire.
    - **Linux:** `./avvia.sh`
 
 Si apre la dashboard nel browser. Clicca **Guarda un esempio** per vedere come sarà
-quando avrai i tuoi dati.
+quando avrai i tuoi dati: è tutto inventato.
 
 ## Collega la tua AI
 
@@ -101,8 +101,8 @@ esce senza una tua scelta, non che resta sul computer una volta collegato.
 
 `python sinapsi.py esporta` salva la mappa in un unico file HTML da condividere. Gli spazi
 privati restano fuori, salvo `--spazio nome`. Nel file ci sono il testo di **tutte** le note
-(anche di tipo persona e diario), le fonti, la padronanza, i voti, le lacune e le statistiche
-di studio. Non ci sono inbox, bozze, profilo, diario delle attività ed errori. Aprilo e
+(anche di tipo persona e diario), le etichette, le fonti (i nomi dei file catturati sono
+nascosti), la padronanza, i voti, le lacune, le date degli esami e le statistiche di studio. Non ci sono inbox, bozze, profilo, diario delle attività ed errori. Aprilo e
 controllalo prima di condividerlo.
 
 ## Dove sono i miei dati

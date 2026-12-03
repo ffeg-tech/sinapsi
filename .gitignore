@@ -14,8 +14,7 @@ __pycache__/
 *.jsonl
 
 # Copie del vault, mappe esportate e segreti
-vault*
-!sinapsi/vault.py
+/[Vv]ault*
 [Vv]ault*/
 *[ _-][Vv]ault*/
 *.html
@@ -39,3 +38,12 @@ spazi.json
 .vscode/
 .cursor/
 claude_desktop_config*.json
+*.gz
+*.xz
+materie/
+inbox/
+fonti/
+esami/
+bozze/
+/mappa
+mcp.json
