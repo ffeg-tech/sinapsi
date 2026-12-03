@@ -336,6 +336,55 @@ class TestSpazi(unittest.TestCase):
         (self.radice / "spazi.json").write_text("{rotto", encoding="utf-8")
         self.assertEqual(Casa(self.radice).chiave(), "universita")
 
+    def test_registro_rovinato_diventa_privato(self):
+        from sinapsi.spazi import Casa
+        casa = Casa(self.radice)
+        casa.crea("Tesi", privato=False)
+        for rotto in ("{rotto", "[]", '{"spazi": {"universita": 1}}', '{"spazi": {"universita": {}}}'):
+            (self.radice / "spazi.json").write_text(rotto, encoding="utf-8")
+            self.assertTrue(all(s["privato"] for s in Casa(self.radice).elenco()), rotto)
+        (self.radice / "spazi.json").unlink()
+        elenco = Casa(self.radice).elenco()
+        self.assertIn("tesi", [s["id"] for s in elenco])
+        self.assertTrue(all(s["privato"] for s in elenco))
+
+    def test_dati_ignorati_da_git(self):
+        from sinapsi.spazi import Casa
+        Casa(self.radice)
+        for d in (self.radice, self.radice / "universita"):
+            self.assertIn("*", (d / ".gitignore").read_text(encoding="utf-8").splitlines())
+
+    def test_vault_gia_repository_non_toccato(self):
+        from sinapsi.spazi import Casa
+        (self.radice / ".git").mkdir(parents=True)
+        Casa(self.radice)
+        self.assertFalse((self.radice / ".gitignore").exists())
+        self.assertFalse((self.radice / "universita" / ".gitignore").exists())
+
+    def test_export_solo_mappa(self):
+        from sinapsi.spazi import Casa
+        casa = Casa(self.radice)
+        c = casa.cervello("universita")
+        c.aggiungi_concetto("Limite", "Analisi 1")
+        c.cattura("XCATTURA")
+        c.ricorda("XPROFILO")
+        c.in_bozza("ricorda", {"testo": "XBOZZA"})
+        c.registra_risposta("Limite", 1, "XDOMANDA", "XERRORE")
+        c.chiudi("Analisi 1", "XFATTO", "XPASSO", 30)
+        html = web.esporta(casa, Path(self._tmp.name) / "m.html", solo="Universita").read_text(encoding="utf-8")
+        self.assertIn("Limite", html)
+        for x in ("CATTURA", "PROFILO", "BOZZA", "DOMANDA", "ERRORE", "FATTO", "PASSO"):
+            self.assertNotIn("X" + x, html)
+
+    def test_errore_di_file_senza_percorso(self):
+        from sinapsi.spazi import Casa
+        c = Casa(self.radice).cervello("universita")
+        (c.vault.dir_materie / "zz").write_text("x", encoding="utf-8")
+        c.in_bozza("aggiungi_nota", {"titolo": "A", "materia": "zz"})
+        r = c.conferma_bozze()
+        self.assertEqual(len(r["non_riuscite"]), 1)
+        self.assertNotIn(Path(self._tmp.name).name, json.dumps(r))
+
     def test_export_esclude_i_privati(self):
         from sinapsi.spazi import Casa
         casa = Casa(self.radice)

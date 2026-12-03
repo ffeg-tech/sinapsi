@@ -14,9 +14,28 @@ __pycache__/
 *.jsonl
 
 # Copie del vault, mappe esportate e segreti
-vault*/
-vault*.zip
-/*.html
+vault*
+!sinapsi/vault.py
+[Vv]ault*/
+*[ _-][Vv]ault*/
+*.html
+!sinapsi/dashboard.html
+*.htm
 *.zip
 *.bak
 .env.*
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+profilo.md
+spazi.json
+/universita/
+/personale/
+/lavoro/
+/contesto.txt
+/contesto.md
+.vscode/
+.cursor/
+claude_desktop_config*.json

@@ -99,8 +99,11 @@ esce senza una tua scelta, non che resta sul computer una volta collegato.
 - **Ripasso:** schede veloci, utilizzabili anche senza AI.
 - **Cervello:** inbox da smistare, cosa sa di te, proposte di manutenzione, spazi.
 
-`python sinapsi.py esporta` salva la mappa in un unico file HTML da condividere (gli spazi
-privati restano fuori, salvo `--spazio nome`).
+`python sinapsi.py esporta` salva la mappa in un unico file HTML da condividere. Gli spazi
+privati restano fuori, salvo `--spazio nome`. Nel file ci sono il testo di **tutte** le note
+(anche di tipo persona e diario), le fonti, la padronanza, i voti, le lacune e le statistiche
+di studio. Non ci sono inbox, bozze, profilo, diario delle attività ed errori. Aprilo e
+controllalo prima di condividerlo.
 
 ## Dove sono i miei dati
 
@@ -127,7 +130,9 @@ Se in uno spazio c'è `storia-simulata.jsonl` (stesso formato del diario), la pa
 storia* mostra anche quegli eventi, segnati come simulati. Il tutor non li usa.
 
 Per il backup basta copiare la cartella. `vault/` è esclusa da Git: se pubblichi un fork,
-i tuoi dati non vengono caricati. Per tenerla altrove imposta la variabile `SINAPSI_VAULT`.
+i tuoi dati non vengono caricati. Per tenerla altrove imposta la variabile `SINAPSI_VAULT`, meglio
+se fuori dalla cartella di Sinapsi. Sinapsi mette comunque nei dati un file `.gitignore` che
+dice a Git di ignorarli: non cancellarlo. Attenzione ad archivi e file copiati a mano.
 
 ## Come funziona
 

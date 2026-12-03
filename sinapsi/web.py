@@ -98,13 +98,27 @@ def pagina(dati=None) -> str:
     return html
 
 
+def _solo_mappa(dati: dict):
+    """Toglie ciò che non va condiviso: inbox, bozze, profilo, diario, errori, ripartenze."""
+    dati.update(inbox=[], bozze=[], riprendi=[], profilo="", manutenzione={"proposte": [], "totale": 0})
+    dati["panoramica"]["da_smistare"] = 0
+    dati["storia"]["diario"] = []
+    for c in dati["concetti"]:
+        c["errori"] = []
+    for v in dati["lacune"]["lacune"]:
+        v["errori_tipici"] = []
+
+
 def esporta(casa: Casa, destinazione, demo=False, solo=None) -> Path:
-    """Salva la dashboard come unico file HTML. Gli spazi privati entrano solo se li chiedi."""
+    """Salva la mappa come unico file HTML. Gli spazi privati entrano solo se li chiedi."""
+    solo = casa.chiave(solo) if solo else None
     spazi = [s["id"] for s in casa.elenco() if (s["id"] == solo if solo else demo or not s["privato"])]
     if not spazi:
         raise ValueError("Nessuno spazio da esportare.")
     tutti = {k: dati_spazio(casa, k, demo=demo, statico=True) for k in spazi}
     for d in tutti.values():
+        if not demo:
+            _solo_mappa(d)
         d["spazi"] = [s for s in d["spazi"] if s["id"] in tutti]
     destinazione = Path(destinazione)
     primo = casa.chiave() if casa.chiave() in tutti else spazi[0]

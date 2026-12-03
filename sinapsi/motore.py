@@ -629,10 +629,12 @@ class Cervello:
             try:
                 self._applica_bozza(b)
             except Exception as e:
-                b["problema"] = str(e)
+                # gli errori di file contengono il percorso del computer: non va salvato
+                problema = (e.strerror or "errore di file") if isinstance(e, OSError) else str(e)
+                b["problema"] = problema
                 _scrivi_atomico(presa.with_suffix(".json"), json.dumps(b, ensure_ascii=False, indent=1))
                 presa.unlink()
-                problemi.append({"id": b["id"], "cosa": self._descrivi_bozza(b), "problema": str(e)})
+                problemi.append({"id": b["id"], "cosa": self._descrivi_bozza(b), "problema": problema})
                 continue
             presa.unlink()
             fatte.append(self._descrivi_bozza(b))

@@ -23,11 +23,30 @@ class Casa:
         self.radice = Path(radice)
         self.file = self.radice / "spazi.json"
         self.radice.mkdir(parents=True, exist_ok=True)
+        gia_usata = any((self.radice / k).is_dir() for k in INIZIALI)
         self._migra()
-        if not self.file.exists():
-            self._salva({"predefinito": "universita", "spazi": dict(INIZIALI)})
+        if not self.file.exists():           # registro sparito da un vault già usato: tutto privato
+            self._salva(self._di_emergenza() if gia_usata else
+                        {"predefinito": "universita", "spazi": {k: dict(v) for k, v in INIZIALI.items()}})
         for chiave in self.registro()["spazi"]:
             Cervello(self.radice / chiave)   # crea le cartelle che mancano
+            self._proteggi(self.radice / chiave)
+        self._proteggi(self.radice)
+
+    def _proteggi(self, cartella):
+        """Un .gitignore dentro i dati: Git li ignora ovunque stiano, anche se copiati.
+        Se il vault è un repository Git per scelta della persona, non lo tocca."""
+        f = cartella / ".gitignore"
+        if not f.exists() and not (self.radice / ".git").exists():
+            f.write_text("# Dati personali di Sinapsi: non vanno pubblicati\n*\n", encoding="utf-8")
+
+    def _di_emergenza(self) -> dict:
+        """Registro illeggibile o mancante: nel dubbio ogni spazio è privato."""
+        spazi = {k: {"nome": v["nome"], "privato": True} for k, v in INIZIALI.items()}
+        for d in sorted(self.radice.iterdir()):
+            if d.is_dir() and (d / "materie").is_dir() and slug(d.name) == d.name:
+                spazi.setdefault(d.name, {"nome": d.name, "privato": True})
+        return {"predefinito": "universita", "spazi": spazi}
 
     def _migra(self):
         """v0.1 teneva le note direttamente in vault/: le sposta nello spazio 'universita'."""
@@ -42,20 +61,21 @@ class Casa:
     def registro(self) -> dict:
         try:
             r = json.loads(self.file.read_text(encoding="utf-8"))
-            if isinstance(r.get("spazi"), dict) and r["spazi"]:
+            if (isinstance(r, dict) and isinstance(r.get("spazi"), dict) and r["spazi"]
+                    and all(isinstance(v, dict) for v in r["spazi"].values())):
                 if r.get("predefinito") not in r["spazi"]:
                     r["predefinito"] = sorted(r["spazi"])[0]
                 return r
         except (OSError, ValueError):
             pass
-        return {"predefinito": "universita", "spazi": dict(INIZIALI)}
+        return self._di_emergenza()
 
     def _salva(self, registro):
         _scrivi_atomico(self.file, json.dumps(registro, ensure_ascii=False, indent=2) + "\n")
 
     def elenco(self) -> list:
         r = self.registro()
-        return [{"id": k, "nome": v.get("nome", k), "privato": bool(v.get("privato")),
+        return [{"id": k, "nome": v.get("nome", k), "privato": v.get("privato") is not False,
                  "predefinito": k == r["predefinito"]} for k, v in sorted(r["spazi"].items())]
 
     def chiave(self, nome=None) -> str:
