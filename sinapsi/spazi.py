@@ -14,7 +14,8 @@ from .motore import Cervello
 from .vault import _scrivi_atomico, slug
 
 INIZIALI = {"universita": {"nome": "Università", "privato": False},
-            "personale": {"nome": "Personale", "privato": True}}
+            "personale": {"nome": "Personale", "privato": True},
+            "lavoro": {"nome": "Lavoro", "privato": True}}
 
 
 class Casa:

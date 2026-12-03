@@ -303,15 +303,15 @@ class TestSpazi(unittest.TestCase):
     def test_spazi_separati(self):
         from sinapsi.spazi import Casa
         casa = Casa(self.radice)
-        self.assertEqual([(s["id"], s["privato"]) for s in casa.elenco()], [("personale", True), ("universita", False)])
+        self.assertEqual([(s["id"], s["privato"]) for s in casa.elenco()], [("lavoro", True), ("personale", True), ("universita", False)])
         casa.cervello("personale").aggiungi_concetto("Segreto", "Diario", "cosa privata", tipo="diario")
         casa.cervello().aggiungi_concetto("Limite", "Analisi 1")
         self.assertEqual(list(casa.cervello("universita").vault.concetti()), ["limite"])
         self.assertEqual([s["id"] for s in casa.leggibili_da("personale")], ["universita"])
         self.assertEqual(casa.leggibili_da("universita"), [])              # il privato non è leggibile da fuori
-        casa.crea("Lavoro", privato=False)
-        self.assertEqual([s["id"] for s in casa.leggibili_da("universita")], ["lavoro"])
-        for cattivo in ("", "Lavoro", "../fuori"):
+        casa.crea("Tesi", privato=False)
+        self.assertEqual([s["id"] for s in casa.leggibili_da("universita")], ["tesi"])
+        for cattivo in ("", "Tesi", "../fuori"):
             with self.assertRaises(ValueError):
                 casa.crea(cattivo) if cattivo != "../fuori" else casa.cervello(cattivo)
         self.assertEqual(Casa(self.radice).chiave(), "universita")         # riaprendo, il registro resta
@@ -601,8 +601,8 @@ class TestWeb(unittest.TestCase):
         nota = p.vault.concetti()["documenti-borsa"]
         self.assertEqual((nota["tipo"], nota["fonte"]), ("nota", "fonti/" + f))
         self.assertEqual(p.vault.inbox(), [])
-        self.post("/api/spazio", {"nome": "Lavoro", "privato": True}, **ok)
-        self.assertIn("lavoro", [s["id"] for s in self.casa.elenco()])
+        self.post("/api/spazio", {"nome": "Tesi", "privato": True}, **ok)
+        self.assertIn("tesi", [s["id"] for s in self.casa.elenco()])
         for cattivo in ({"nome": ""}, {"nome": "Lavoro"}):
             with self.assertRaises(urllib.error.HTTPError) as e:
                 self.post("/api/spazio", cattivo, **ok)

@@ -69,8 +69,16 @@ nel browser e sul telefono non possono raggiungerlo: per quelle c'è la strada 3
 
 ## Spazi: università, personale, lavoro
 
-Ogni spazio è un cervello separato con note, inbox, storia e profilo propri. Si creano
-dalla sezione **Cervello** o con `python sinapsi.py spazi --crea Lavoro`.
+Ogni spazio è un cervello separato con note, inbox, storia e profilo propri. Al primo avvio
+ne trovi tre, vuoti: **Università** (aperto), **Personale** e **Lavoro** (privati).
+
+Per crearne un altro, per esempio "Tesi":
+
+- **Dalla dashboard:** sezione **Cervello**, scrivi il nome, scegli se è privato e conferma.
+- **Dal terminale:** `python sinapsi.py spazi --crea Tesi`. Nasce privato; aggiungi `--aperto`
+  per farlo leggere anche dalle sessioni degli altri spazi.
+
+Se usavi già Sinapsi senza lo spazio Lavoro, crealo allo stesso modo.
 
 - Uno spazio è **aperto** o **privato**.
 - Un'AI si collega a **uno** spazio. In più può leggere solo gli spazi aperti.
@@ -107,6 +115,7 @@ vault/
     profilo.md                           cosa il cervello sa di te
     diario.jsonl                         la storia: sessioni, verifiche, collegamenti
   personale/ …
+  lavoro/ …
 ```
 
 **Obsidian:** apri `vault/` (o un singolo spazio) come vault. Ogni nota contiene i

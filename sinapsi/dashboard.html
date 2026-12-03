@@ -698,7 +698,7 @@ function vCervello() {
     "Uno spazio privato lo legge soltanto l'AI che colleghi tu a quello spazio.</p>";
   D.spazi.forEach(function (x) { h += '<div class="riga"><div class="cresci"><b>' + esc(x.nome) + "</b></div>" +
     '<span class="stato ' + (x.privato ? "media" : "solida") + '">' + (x.privato ? "privato" : "aperto") + "</span></div>"; });
-  if (!soloLettura()) h += '<div class="azioni" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><input class="campo" id="sp-nome" placeholder="Nuovo spazio, es. Lavoro">' +
+  if (!soloLettura()) h += '<div class="azioni" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><input class="campo" id="sp-nome" placeholder="Nuovo spazio, es. Tesi">' +
     '<label class="piccolo"><input type="checkbox" id="sp-priv" checked> privato</label><button class="btn" id="sp-ok">Crea</button><span class="piccolo" id="sp-msg"></span></div>';
   return h + "</div>";
 }
