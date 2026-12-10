@@ -121,10 +121,9 @@ vault/
   lavoro/ …
 ```
 
-**Obsidian:** apri `vault/` (o un singolo spazio) come vault. Ogni nota contiene i
-`[[link]]` verso prerequisiti e collegamenti, quindi il grafo di Obsidian li mostra. La
-sezione "Collegamenti" in fondo alla nota è generata: modifica i collegamenti
-nell'intestazione, non lì.
+**Collegamenti nelle note:** ogni nota contiene i `[[link]]` verso prerequisiti e
+collegamenti. La sezione "Collegamenti" in fondo alla nota è generata: modifica i
+collegamenti nell'intestazione, non lì.
 
 Se in uno spazio c'è `storia-simulata.jsonl` (stesso formato del diario), la pagina *La mia
 storia* mostra anche quegli eventi, segnati come simulati. Il tutor non li usa.

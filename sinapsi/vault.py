@@ -1,6 +1,6 @@
 """Vault: note markdown (una per concetto) + diario degli eventi.
 
-Tutto è testo leggibile: le note si aprono con qualsiasi editor (anche Obsidian),
+Tutto è testo leggibile: le note si aprono con qualsiasi editor,
 il diario è un file JSON-lines. Nessun database, nessuna dipendenza esterna.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 TIPI_COLLEGAMENTO = ("stessa-matematica", "analogia", "applicazione", "correlato")
 # Solo i 'concetto' entrano in ripassi e lacune; gli altri tipi sono memoria libera
 TIPI_NOTA = ("concetto", "nota", "persona", "decisione", "diario", "misconcezione")
-# Da qui in giù la nota contiene i [[link]] generati per Obsidian: Sinapsi li riscrive da solo
+# Da qui in giù la nota contiene i [[link]] generati: Sinapsi li riscrive da solo
 SEGNO_LINK = "<!-- sinapsi:collegamenti (generato, non modificare sotto questa riga) -->"
 ESTENSIONI_TESTO = (".md", ".txt", ".csv", ".tex")
 _CAMPI_LISTA = ("tag", "prerequisiti", "collegamenti")

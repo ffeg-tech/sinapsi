@@ -281,7 +281,7 @@ class TestCervelloAttivo(Base):
         self.assertIn("riferimento-rotto", {x["tipo"] for x in self.c.manutenzione()["proposte"]})
         self.c.dati_dashboard()
 
-    def test_wikilink_per_obsidian(self):
+    def test_wikilink_nelle_note(self):
         self.c.aggiungi_concetto("Limite", "Analisi 1", "testo del limite")
         self.c.aggiungi_concetto("Derivata", "Analisi 1", "testo", prerequisiti=["Limite"])
         grezzo = next(self.c.vault.dir_materie.glob("*/derivata.md")).read_text(encoding="utf-8")
